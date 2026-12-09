@@ -1,106 +1,32 @@
-import { Component } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
+import { SiteService } from '../../core/site.service';
+import { ProjectCard } from '../../shared/project-card/project-card';
 
-interface Project {
-  title: string;
-  description: string;
-  category: 'Web' | 'Mobile' | 'Desktop';
-  technologies: string[];
-  link?: string;
-  comingSoon?: boolean;
-}
-
+/** Projects section on the landing page (published projects, featured first). */
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [
-    MatButtonModule,
-    MatCardModule,
-    MatIconModule
-  ],
+  imports: [RouterLink, MatButtonToggleModule, MatIconModule, ProjectCard],
   templateUrl: './projects.html',
-  styleUrl: './projects.scss'
+  styleUrl: './projects.scss',
 })
 export class Projects {
+  site = inject(SiteService);
+  readonly filter = signal('All');
+  readonly limit = 6;
 
-  filter: 'All' | 'Web' | 'Mobile' | 'Desktop' = 'All';
+  readonly projects = computed(() => this.site.content().projects);
+  readonly filters = computed(() => ['All', ...new Set(this.projects().map(p => p.category).filter((c): c is string => !!c))]);
+  readonly filteredProjects = computed(() => {
+    const f = this.filter();
+    return (f === 'All' ? this.projects() : this.projects().filter(p => p.category === f)).slice(0, this.limit);
+  });
+  readonly list = computed(() => this.site.config()?.projectCardStyle === 'list');
 
-  filters: Array<'All' | 'Web' | 'Mobile' | 'Desktop'> = [
-    'All',
-    'Web',
-    'Mobile',
-    'Desktop'
-  ];
-
-  projects: Project[] = [
-
-    {
-      title: 'Nexsuz',
-      description:
-        'Professional networking platform connecting job seekers, professionals, recruiters and companies.',
-      category: 'Web',
-      technologies: [
-        'Angular',
-        'Laravel',
-        'MySQL',
-        'Cloudflare'
-      ],
-      link: 'https://nexsuz.com'
-    },
-
-    {
-      title: 'Todo Management',
-      description:
-        'Responsive task management application with authentication and Firebase integration.',
-      category: 'Mobile',
-      technologies: [
-        'Ionic',
-        'Firebase',
-        'TypeScript'
-      ]
-    },
-
-    {
-      title: 'Nexsuz Mobile',
-      description:
-        'Cross-platform mobile application connected to a Laravel API backend.',
-      category: 'Mobile',
-      technologies: [
-        'Ionic',
-        'Laravel'
-      ],
-      comingSoon: true
-    },
-
-    {
-      title: 'Customize Payroll System',
-      description:
-        'Mariosoft Business payroll system for employee records, salary computation, deductions and payslip generation.',
-      category: 'Desktop',
-      technologies: [
-        'C#',
-        '.NET',
-        'SQL Server'
-      ]
-    }
-
-  ];
-
-  get filteredProjects(): Project[] {
-    if (this.filter === 'All') {
-      return this.projects;
-    }
-
-    return this.projects.filter(
-      project => project.category === this.filter
-    );
-  }
-
-  setFilter(
-    filter: 'All' | 'Web' | 'Mobile' | 'Desktop'
-  ): void {
-    this.filter = filter;
+  setFilter(filter: string): void {
+    this.filter.set(filter);
   }
 }

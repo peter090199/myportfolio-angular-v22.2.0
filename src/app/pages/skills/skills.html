@@ -1,19 +1,28 @@
-<section class="container">
- <span class="section-badge">03</span>
-  <h2 class="section-title">Skills<span></span></h2>
-  <div class="row g-4 mt-3">
-    @for (skill of skills; track skill[0]; let i = $index) {
-      <div class="col-12 col-md-6 col-lg-4">
-        <mat-card class="skill-card" [style.animation-delay]="(i * 100) + 'ms'">
-          <mat-card-content>
-            <div class="skill-header">
-              <strong>{{ skill[0] }}</strong>
-              <span>{{ skill[1] }}%</span>
-            </div>
-            <mat-progress-bar mode="determinate" [value]="skill[1]"></mat-progress-bar>
-          </mat-card-content>
-        </mat-card>
-      </div>
-    }
+<div class="p-container">
+  <div class="p-head">
+    <span class="p-eyebrow">Skills</span>
+    <h2 class="p-title">Tools I build with</h2>
   </div>
-</section>
+
+  @if (skills().length) {
+    <div class="groups">
+      @for (g of groups(); track g.name) {
+        <div class="p-surface group reveal">
+          <h3>{{ g.name }}</h3>
+          <ul>
+            @for (s of g.items; track s.id) {
+              <li>
+                <div class="row"><strong>{{ s.name }}</strong>@if (s.level !== null) {<span>{{ s.level }}%</span>}</div>
+                @if (s.level !== null) {
+                  <mat-progress-bar mode="determinate" [value]="s.level" [attr.aria-label]="s.name + ' proficiency'" />
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="p-muted">Skills will appear here soon.</p>
+  }
+</div>

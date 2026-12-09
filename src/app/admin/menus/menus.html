@@ -1,0 +1,46 @@
+<div class="admin-page">
+  <div class="admin-page-head">
+    <div>
+      <h1>Menus & submenus</h1>
+      <p>Drag to reorder. Nest items by choosing a parent. Hidden items never reach the public navigation.</p>
+    </div>
+    <div class="actions">
+      <button mat-stroked-button (click)="preview()"><mat-icon>preview</mat-icon>Preview navigation</button>
+      <button mat-flat-button (click)="open()"><mat-icon>add</mat-icon>New menu</button>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
+
+    <ng-template #level let-items let-parent="parent" let-depth="depth">
+      <div class="list" cdkDropList [cdkDropListData]="items" (cdkDropListDropped)="drop(items, parent, $event)">
+        @for (m of items; track m.id) {
+          <div class="node" cdkDrag [cdkDragData]="m">
+            <div class="row" [class.hidden]="m.record_status === 0" [style.padding-left.px]="8 + depth * 0">
+              <mat-icon class="drag-handle" cdkDragHandle>drag_indicator</mat-icon>
+              <span class="ic"><mat-icon>{{ m.icon || (m.children.length ? 'folder' : 'link') }}</mat-icon></span>
+              <div class="main">
+                <strong>{{ m.label || m.menu_name }}</strong>
+                <small><span class="type">{{ typeLabel[m.link_type] }}</span> {{ target(m) }}@if (m.open_in_new_tab) { · new tab }</small>
+              </div>
+              <mat-slide-toggle [checked]="m.record_status === 1" (change)="toggle(m, $event.checked)" [matTooltip]="m.record_status === 1 ? 'Visible' : 'Hidden'" />
+              @if (depth < 2) { <button mat-icon-button (click)="open(null, m.id)" matTooltip="Add submenu"><mat-icon>subdirectory_arrow_right</mat-icon></button> }
+              <button mat-icon-button (click)="open(m)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button (click)="remove(m)" matTooltip="Delete"><mat-icon>delete</mat-icon></button>
+            </div>
+            @if (m.children.length) {
+              <div class="children"><ng-container *ngTemplateOutlet="level; context: { $implicit: m.children, parent: m.id, depth: depth + 1 }" /></div>
+            }
+          </div>
+        }
+      </div>
+    </ng-template>
+
+    @if (tree().length) {
+      <ng-container *ngTemplateOutlet="level; context: { $implicit: tree(), parent: null, depth: 0 }" />
+    } @else if (!loading()) {
+      <div class="empty-state"><mat-icon>menu_open</mat-icon><p>No menus yet.</p><button mat-stroked-button (click)="open()">Create the first menu</button></div>
+    }
+  </div>
+</div>

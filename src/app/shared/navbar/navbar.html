@@ -1,53 +1,82 @@
-<header class="navbar">
-    <div class="nav-container">
-        <a href="#home" class="brand" (click)="closeMenu()">
-            <span class="brand-mark">&lt;/&gt;</span>
-            <span class="brand-name">
-                PEDRO<span>.</span>
-            </span>
-        </a>
+<header class="navbar" [class.sticky]="cfg()?.header?.sticky !== false" [class.scrolled]="scrolled()" [attr.data-layout]="cfg()?.header?.layout">
+  <div class="p-container nav-container">
+    <a routerLink="/" fragment="home" class="brand" (click)="closeMenu()" [attr.aria-label]="brand() + ' home'">
+      @if (logoUrl()) {
+        <img [src]="logoUrl()" [alt]="brand()" class="brand-logo" />
+      } @else {
+        <span class="brand-mark">&lt;/&gt;</span>
+        <span class="brand-name">{{ brand() }}</span>
+      }
+    </a>
 
-        <!-- Desktop Navigation -->
-        <nav class="desktop-nav">
-            <a href="#home" [class.active]="activeSection === 'home'" (click)="setActive('home')">Home</a>
-            <a href="#projects" [class.active]="activeSection === 'projects'"
-                (click)="setActive('projects')">Projects</a>
-            <a href="#skills" [class.active]="activeSection === 'skills'" (click)="setActive('skills')">Skills</a>
-            <a href="#experience" [class.active]="activeSection === 'experience'"
-                (click)="setActive('experience')">Experience</a>
-            <a href="#contact" [class.active]="activeSection === 'contact'" (click)="setActive('contact')">Contact</a>
-            <a href="#about" [class.active]="activeSection === 'about'" (click)="setActive('about')">About</a>
-        </nav>
-
-        <button class="theme-toggle" (click)="themeService.toggle()" aria-label="Toggle theme">
-            @if (themeService.theme() === 'dark') {
-            ☀️
-            } @else {
-            🌙
-            }
-        </button>
-        <!-- <a href="#contact" class="contact-button" (click)="setActive('contact')">
-            Let's talk <span>&rarr;</span>
-        </a> -->
-        <!-- Mobile menu toggle -->
-        <button class="menu-button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen" aria-label="Toggle menu">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-    </div>
-
-    <!-- Mobile Navigation -->
-    @if (menuOpen) {
-    <nav class="mobile-nav" animate.enter="slide-in" animate.leave="slide-out">
-        <a href="#home" (click)="setActive('home')">Home</a>
-        <a href="#projects" (click)="setActive('projects')">Projects</a>
-        <a href="#skills" (click)="setActive('skills')">Skills</a>
-        <a href="#experience" (click)="setActive('experience')">Experience</a>
-        <a href="#contact" (click)="setActive('contact')">Contact</a>
-        <a href="#about" (click)="setActive('about')">About</a>
+    <!-- Desktop navigation -->
+    <nav class="desktop-nav" aria-label="Main">
+      @for (item of site.menus(); track item.id) {
+        @let link = resolve(item);
+        @if (item.children.length) {
+          <button type="button" class="nav-link" [class.active]="isActive(item)" [class.is-hidden]="item.record_status === 0" [matMenuTriggerFor]="sub.menu">
+            {{ item.label || item.menu_name }} <mat-icon class="caret">expand_more</mat-icon>
+          </button>
+          <app-nav-submenu #sub="navSubmenu" [items]="item.children" />
+        } @else if (link.kind === 'external') {
+          <a class="nav-link" [href]="link.href" [attr.target]="link.newTab ? '_blank' : null" rel="noopener noreferrer" [class.is-hidden]="item.record_status === 0">
+            {{ item.label || item.menu_name }}
+          </a>
+        } @else if (link.kind === 'internal') {
+          <a class="nav-link" [routerLink]="link.path" [fragment]="link.fragment" [queryParams]="link.query"
+             [attr.target]="link.newTab ? '_blank' : null" [class.active]="isActive(item)" [class.is-hidden]="item.record_status === 0">
+            {{ item.label || item.menu_name }}
+          </a>
+        }
+      }
     </nav>
-    }
-</header>
 
-<app-landing></app-landing>
+    <div class="nav-actions">
+      @if (cfg()?.header?.showThemeToggle) {
+        <button mat-icon-button (click)="themeService.toggle()" [matTooltip]="themeService.theme() === 'dark' ? 'Light mode' : 'Dark mode'" aria-label="Toggle theme">
+          <mat-icon>{{ themeService.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+      }
+      @if (cta(); as c) {
+        @if (c.link.kind === 'internal') {
+          <a class="p-btn nav-cta" [routerLink]="c.link.path" [fragment]="c.link.fragment">{{ c.label }}</a>
+        } @else if (c.link.kind === 'external') {
+          <a class="p-btn nav-cta" [href]="c.link.href" target="_blank" rel="noopener">{{ c.label }}</a>
+        }
+      }
+      <button class="menu-button" type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="mobile-nav" aria-label="Toggle menu">
+        <mat-icon>{{ menuOpen() ? 'close' : 'menu' }}</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile navigation -->
+  @if (menuOpen()) {
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile">
+      <ng-template #tree let-items>
+        @for (item of items; track item.id) {
+          @let link = resolve(item);
+          @if (item.children.length) {
+            <button type="button" class="m-link" (click)="toggleGroup(item.id)" [attr.aria-expanded]="expanded().has(item.id)">
+              @if (item.icon) { <mat-icon>{{ item.icon }}</mat-icon> }
+              <span>{{ item.label || item.menu_name }}</span>
+              <mat-icon class="caret" [class.open]="expanded().has(item.id)">expand_more</mat-icon>
+            </button>
+            @if (expanded().has(item.id)) {
+              <div class="m-children"><ng-container *ngTemplateOutlet="tree; context: { $implicit: item.children }" /></div>
+            }
+          } @else if (link.kind === 'external') {
+            <a class="m-link" [href]="link.href" [attr.target]="link.newTab ? '_blank' : null" rel="noopener noreferrer" (click)="closeMenu()">
+              @if (item.icon) { <mat-icon>{{ item.icon }}</mat-icon> }<span>{{ item.label || item.menu_name }}</span><mat-icon class="caret">north_east</mat-icon>
+            </a>
+          } @else if (link.kind === 'internal') {
+            <a class="m-link" [routerLink]="link.path" [fragment]="link.fragment" [queryParams]="link.query" (click)="closeMenu()" [class.active]="isActive(item)">
+              @if (item.icon) { <mat-icon>{{ item.icon }}</mat-icon> }<span>{{ item.label || item.menu_name }}</span>
+            </a>
+          }
+        }
+      </ng-template>
+      <ng-container *ngTemplateOutlet="tree; context: { $implicit: site.menus() }" />
+    </nav>
+  }
+</header>

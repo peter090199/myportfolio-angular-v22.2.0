@@ -1,27 +1,25 @@
-import { Component } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
+import { Component, computed, inject } from '@angular/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { SiteService } from '../../core/site.service';
+import { SkillItem } from '../../core/models';
 
 @Component({
   selector: 'app-skills',
   templateUrl: './skills.html',
   styleUrl: './skills.scss',
-  imports: [
-    MatCardModule,
-    MatProgressBarModule
-  ],
+  imports: [MatProgressBarModule],
 })
 export class Skills {
+  site = inject(SiteService);
+  readonly skills = computed(() => this.site.content().skills);
 
-  readonly skills = [
-    ['Angular', 95],
-    ['C# / .NET', 98],
-    ['Laravel', 92],
-    ['SQL Server', 98],
-    ['React', 80],
-    ['Ionic', 95],
-    ['React Native', 78],
-    ['Firebase', 91]
-  ];
-
+  /** Grouped by category, preserving admin ordering. */
+  readonly groups = computed(() => {
+    const map = new Map<string, SkillItem[]>();
+    for (const s of this.skills()) {
+      const k = s.category || 'Skills';
+      map.set(k, [...(map.get(k) ?? []), s]);
+    }
+    return [...map.entries()].map(([name, items]) => ({ name, items }));
+  });
 }

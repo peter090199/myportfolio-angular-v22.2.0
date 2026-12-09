@@ -1,60 +1,81 @@
-import { Component, inject, signal, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Chatbootservices } from '../../services/ai/chatbootservices';
+import { Router } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { AskPedsAiService, ChatLink } from '../../services/ai/askpeds-ai.service';
+import { SiteService } from '../../core/site.service';
+import { internal } from '../../public/menu-link';
 
+/** Floating AskPeds AI widget, present on every public page. */
 @Component({
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, MatButtonModule, MatIconModule, MatTooltipModule],
   selector: 'app-chatbot-component',
   styleUrl: './chatbot-component.scss',
   templateUrl: './chatbot-component.html',
 })
-export class ChatbotComponent implements AfterViewChecked {
-  chat = inject(Chatbootservices);
+export class ChatbotComponent {
+  chat = inject(AskPedsAiService);
+  private site = inject(SiteService);
+  private router = inject(Router);
 
-  userInput = signal('');
-  isOpen = signal(false);
+  readonly userInput = signal('');
+  readonly cfg = computed(() => this.site.askpeds());
+  readonly suggestions = computed(() => this.cfg()?.suggested_questions ?? []);
+  readonly lastRelated = computed(() => {
+    const msgs = this.chat.messages();
+    const last = msgs[msgs.length - 1];
+    return last?.role === 'bot' ? last.related ?? [] : [];
+  });
 
-  suggestedQuestions = [
-    'What services does Pedro offer?',
-    'What technologies does he use?',
-    'Show me his projects',
-    'How can I contact him?',
-  ];
+  private scroller = viewChild<ElementRef<HTMLDivElement>>('scroller');
+  private inputEl = viewChild<ElementRef<HTMLInputElement>>('input');
 
-  @ViewChild('messagesEnd') messagesEnd?: ElementRef<HTMLDivElement>;
+  constructor() {
+    effect(() => {
+      this.chat.messages();
+      this.chat.loading();
+      const el = this.scroller()?.nativeElement;
+      if (el) queueMicrotask(() => el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }));
+    });
+    effect(() => {
+      if (this.chat.isOpen()) queueMicrotask(() => this.inputEl()?.nativeElement.focus());
+    });
+  }
 
   toggleChat(): void {
-    this.isOpen.update(open => !open);
+    this.chat.isOpen.update(open => !open);
   }
 
-  async send(): Promise<void> {
+  send(): void {
     const text = this.userInput().trim();
     if (!text || this.chat.loading()) return;
-
     this.userInput.set('');
-    await this.chat.sendMessage(text);
+    this.chat.sendMessage(text);
   }
 
-  async sendSuggestion(question: string): Promise<void> {
-    if (this.chat.loading()) return;
-    await this.chat.sendMessage(question);
+  sendSuggestion(question: string): void {
+    this.chat.sendMessage(question);
   }
 
-  onSectionLinkClick(event: MouseEvent, anchorId: string): void {
-    event.preventDefault();
-    this.chat.scrollToSection(anchorId);
-    this.isOpen.set(false);
+  follow(link: ChatLink, event: MouseEvent): void {
+    const l = internal(link.route);
+    if (l.kind === 'internal') {
+      event.preventDefault();
+      this.router.navigate([l.path], { fragment: l.fragment, queryParams: l.query }).then(() => {
+        if (l.fragment) setTimeout(() => document.getElementById(l.fragment!)?.scrollIntoView({ behavior: 'smooth' }), 80);
+      });
+      if (window.innerWidth < 640) this.chat.isOpen.set(false);
+    }
   }
 
   onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       this.send();
+    } else if (event.key === 'Escape') {
+      this.chat.isOpen.set(false);
     }
-  }
-
-  ngAfterViewChecked(): void {
-    this.messagesEnd?.nativeElement.scrollIntoView({ behavior: 'smooth' });
   }
 }

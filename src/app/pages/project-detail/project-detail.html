@@ -1,0 +1,77 @@
+@if (project(); as p) {
+  <article>
+    <header class="hero" [style.background-image]="p.cover_url ? 'url(' + p.cover_url + ')' : null" [class.has-cover]="!!p.cover_url">
+      <div class="p-container inner">
+        <a routerLink="/projects" class="back"><mat-icon>arrow_back</mat-icon> All projects</a>
+        <div class="title-row">
+          @if (p.logo_url) { <img class="logo" [src]="p.logo_url" [alt]="p.name + ' logo'" /> }
+          <div>
+            <div class="chips">
+              @if (p.category) { <span class="p-chip">{{ p.category }}</span> }
+              <span class="p-chip neutral">{{ statusLabel[p.status] || p.status }}</span>
+            </div>
+            <h1>{{ p.name }}</h1>
+            @if (p.short_description) { <p class="lead">{{ p.short_description }}</p> }
+          </div>
+        </div>
+        <div class="actions">
+          @if (p.project_url) { <a class="p-btn" [href]="p.project_url" target="_blank" rel="noopener noreferrer">Visit {{ p.domain || 'project' }} <mat-icon>open_in_new</mat-icon></a> }
+          @if (p.github_url) { <a class="p-btn ghost" [href]="p.github_url" target="_blank" rel="noopener noreferrer"><mat-icon>code</mat-icon> Source</a> }
+        </div>
+      </div>
+    </header>
+
+    <div class="p-container layout">
+      <div class="main">
+        @for (para of paragraphs(p.description); track $index) { <p>{{ para }}</p> }
+
+        @if (p.features?.length) {
+          <h2>Key features</h2>
+          <ul class="features">@for (f of p.features; track f) { <li><mat-icon>check_circle</mat-icon>{{ f }}</li> }</ul>
+        }
+
+        @if (p.images.length) {
+          <h2>Gallery</h2>
+          <div class="gallery">
+            @for (img of p.images; track img.id; let i = $index) {
+              <button type="button" class="shot" (click)="open(i)" [attr.aria-label]="'Open image ' + (i + 1)">
+                <img [src]="img.url" [alt]="img.caption || p.name + ' screenshot ' + (i + 1)" loading="lazy" />
+                @if (img.caption) { <span>{{ img.caption }}</span> }
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <aside class="p-surface facts">
+        @if (p.role) { <div><small>Role</small><strong>{{ p.role }}</strong></div> }
+        @if (p.client) { <div><small>Client</small><strong>{{ p.client.name }}</strong>@if (p.client.industry) {<span>{{ p.client.industry }}</span>}</div> }
+        @if (p.started_at || p.completed_at) {
+          <div><small>Timeline</small><strong>{{ p.started_at ? (p.started_at | date: 'MMM y') : '—' }} – {{ p.completed_at ? (p.completed_at | date: 'MMM y') : 'Present' }}</strong></div>
+        }
+        @if (p.domain) { <div><small>Domain</small><strong>{{ p.domain }}</strong></div> }
+        @if (p.technologies.length) {
+          <div><small>Technologies</small><div class="tech">@for (t of p.technologies; track t) { <span class="p-chip neutral">{{ t }}</span> }</div></div>
+        }
+      </aside>
+    </div>
+
+    @if (p.related.length) {
+      <section class="p-section alt related">
+        <div class="p-container">
+          <h2 class="p-title">Related projects</h2>
+          <div class="grid">@for (r of p.related; track r.id) { <app-project-card [project]="r" /> }</div>
+        </div>
+      </section>
+    }
+  </article>
+} @else if (notFound()) {
+  <section class="p-section"><div class="p-container nf">
+    <mat-icon>search_off</mat-icon>
+    <h1>Project not found</h1>
+    <p class="p-muted">It may have been moved or unpublished.</p>
+    <a class="p-btn" routerLink="/projects">Browse projects</a>
+  </div></section>
+} @else {
+  <mat-progress-bar mode="indeterminate" />
+}

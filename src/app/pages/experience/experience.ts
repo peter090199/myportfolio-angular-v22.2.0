@@ -1,21 +1,16 @@
-import { Component } from '@angular/core';
-import { MatCard, MatCardContent, MatCardHeader, MatCardTitle, MatCardSubtitle } from '@angular/material/card';
-import { MatIcon } from '@angular/material/icon';
-import { MatChipsModule } from '@angular/material/chips';
+import { Component, computed, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
+import { SiteService } from '../../core/site.service';
 
 @Component({
   selector: 'app-experience',
   standalone: true,
-  imports: [
-    MatCard,
-    MatCardContent,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardSubtitle,
-    MatIcon,
-    MatChipsModule
-  ],
+  imports: [MatIconModule, DatePipe],
   styleUrl: './experience.scss',
   templateUrl: './experience.html',
 })
-export class Experience { }
+export class Experience {
+  site = inject(SiteService);
+  readonly items = computed(() => this.site.content().experiences);
+}

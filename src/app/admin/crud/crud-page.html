@@ -1,0 +1,95 @@
+<div class="admin-page">
+  <div class="admin-page-head">
+    <div>
+      <h1>{{ cfg().title }}</h1>
+      @if (cfg().subtitle) { <p>{{ cfg().subtitle }}</p> }
+    </div>
+    <div class="actions">
+      <button mat-flat-button (click)="open()"><mat-icon>add</mat-icon>New {{ cfg().singular }}</button>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-toolbar">
+      <mat-form-field>
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Search</mat-label>
+        <input matInput (input)="onSearch($any($event.target).value)" />
+      </mat-form-field>
+      @for (f of cfg().filters ?? []; track f.key) {
+        <mat-form-field>
+          <mat-label>{{ f.label }}</mat-label>
+          <mat-select (selectionChange)="setFilter(f.key, $event.value)" [value]="''">
+            <mat-option value="">All</mat-option>
+            @for (o of f.options; track $index) { <mat-option [value]="o.value">{{ o.label }}</mat-option> }
+          </mat-select>
+        </mat-form-field>
+      }
+      <span class="spacer"></span>
+      @if (cfg().reorderable) {
+        <span class="muted" style="font-size:13px">
+          <mat-icon style="vertical-align:middle;font-size:18px;height:18px;width:18px">drag_indicator</mat-icon>
+          {{ canDrag() ? 'Drag rows to reorder' : 'Clear search to reorder' }}
+        </span>
+      }
+    </div>
+
+    @if (loading()) { <mat-progress-bar mode="indeterminate" /> }
+
+    <div class="table-wrap">
+      <table mat-table [dataSource]="rows()" cdkDropList [cdkDropListDisabled]="!canDrag()" (cdkDropListDropped)="drop($event)">
+        <ng-container matColumnDef="drag">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let r"><mat-icon class="drag-handle" cdkDragHandle>drag_indicator</mat-icon></td>
+        </ng-container>
+
+        @for (c of cfg().columns; track c.key) {
+          <ng-container [matColumnDef]="c.key">
+            <th mat-header-cell *matHeaderCellDef>{{ c.label }}</th>
+            <td mat-cell *matCellDef="let r" [class.title-cell]="c.key === cfg().primary">
+              @switch (c.type) {
+                @case ('image') { @if (media(r[c.key])) { <img class="thumb" [src]="media(r[c.key])" alt="" loading="lazy" /> } @else { <span class="thumb"></span> } }
+                @case ('bool') { <mat-icon [style.color]="r[c.key] ? '#16a34a' : 'var(--mat-sys-outline)'">{{ r[c.key] ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon> }
+                @case ('chips') { <div class="chips">@for (t of (r[c.key] || []).slice(0, 5); track t) { <span>{{ t }}</span> }</div> }
+                @case ('badge') { @if (r[c.key]) { <span class="status-pill info">{{ r[c.key] }}</span> } }
+                @case ('date') { {{ r[c.key] ? (r[c.key] | date: 'mediumDate') : '—' }} }
+                @case ('level') { @if (r[c.key] !== null) { <span class="level"><span class="bar"><span class="fill" [style.width.%]="r[c.key]"></span></span>{{ r[c.key] }}%</span> } }
+                @default {
+                  @if (c.key.includes('.')) { {{ r[c.key.split('.')[0]]?.[c.key.split('.')[1]] ?? '—' }} } @else { {{ r[c.key] ?? '—' }} }
+                }
+              }
+            </td>
+          </ng-container>
+        }
+
+        <ng-container matColumnDef="publish">
+          <th mat-header-cell *matHeaderCellDef>{{ cfg().publishKey === 'is_active' ? 'Active' : 'Published' }}</th>
+          <td mat-cell *matCellDef="let r"><mat-slide-toggle [checked]="r[cfg().publishKey!]" (change)="togglePublish(r, $event.checked)" [attr.aria-label]="'Toggle ' + r[cfg().primary]" /></td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let r" class="actions-cell">
+            @if (cfg().publicLink && cfg().publicLink!(r)) {
+              <a mat-icon-button [href]="cfg().publicLink!(r)" target="_blank" matTooltip="View on site"><mat-icon>open_in_new</mat-icon></a>
+            }
+            <button mat-icon-button (click)="open(r.id)" matTooltip="Edit" aria-label="Edit"><mat-icon>edit</mat-icon></button>
+            <button mat-icon-button (click)="remove(r)" matTooltip="Delete" aria-label="Delete"><mat-icon>delete</mat-icon></button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayed()"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayed()" cdkDrag [cdkDragData]="row"></tr>
+      </table>
+    </div>
+
+    @if (!loading() && !rows().length) {
+      <div class="empty-state"><mat-icon>{{ cfg().icon }}</mat-icon><p>No {{ cfg().singular }}s yet.</p>
+        <button mat-stroked-button (click)="open()"><mat-icon>add</mat-icon>Create the first one</button></div>
+    }
+
+    @if (meta() && meta()!.last_page > 1) {
+      <mat-paginator [length]="meta()!.total" [pageSize]="meta()!.per_page" [pageIndex]="meta()!.current_page - 1" (page)="onPage($event)" hidePageSize />
+    }
+  </div>
+</div>

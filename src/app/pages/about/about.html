@@ -1,58 +1,27 @@
-<section class="container">
-  <div class="section-heading">
-    <div class="section-title-row">
-      <span class="section-badge">06</span>
-      <span class="section-title">About Me</span>
+<div class="p-container">
+  <div class="about-grid" [class.with-image]="!!s().about_image_url">
+    <div class="reveal">
+      <span class="p-eyebrow">About</span>
+      <h2 class="p-title">{{ s().about_title || 'About Me' }}</h2>
+      @if (s().about_subtitle) { <p class="p-lead">{{ s().about_subtitle }}</p> }
+      <div class="body">
+        @for (p of paragraphs(); track $index) { <p>{{ p }}</p> }
+      </div>
     </div>
-    <p class="section-description">
-      Turning problems into solutions.
-    </p>
+    @if (s().about_image_url) {
+      <img class="portrait" [src]="s().about_image_url" [alt]="s().owner_name || 'Portrait'" loading="lazy" />
+    }
   </div>
-  <br>
-  <!-- About Card -->
-  <mat-card>
-    <mat-card-content>
-      <p style="text-align: justify;">
-        I'm a software developer focused on creating practical
-        technology that solves real business problems.
-        My work spans web applications, desktop systems,
-        mobile applications and API-driven platforms.
-        I enjoy transforming complex requirements into clean,
-        maintainable and reliable software.
-      </p>
-    </mat-card-content>
 
-  </mat-card>
-  <br>
-  <mat-card>
-    <mat-card-content>
-      <mat-card-title>Development</mat-card-title>
-      <p>
-        Web, mobile and desktop applications.
-      </p>
-    </mat-card-content>
-  </mat-card>
-
-  <br>
-  <mat-card>
-    <mat-card-content>
-      <mat-card-title>Backend</mat-card-title>
-      <p>
-        APIs, databases and business systems.
-      </p>
-    </mat-card-content>
-  </mat-card>
-
-
-  <br>
-  <mat-card>
-    <mat-card-content>
-      <mat-card-title>Solutions</mat-card-title>
-      <p>
-        Practical software built around real needs.
-      </p>
-    </mat-card-content>
-  </mat-card>
-
-  
-</section>
+  @if (s().about_highlights?.length) {
+    <div class="highlights">
+      @for (h of s().about_highlights; track h.title; let i = $index) {
+        <article class="p-surface highlight reveal" [style.animation-delay.ms]="i * 80">
+          <span class="icon"><mat-icon>{{ icons[i % icons.length] }}</mat-icon></span>
+          <h3>{{ h.title }}</h3>
+          @if (h.text) { <p>{{ h.text }}</p> }
+        </article>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,157 @@
+<div class="editor">
+  <header class="bar">
+    <a mat-icon-button routerLink="/admin/templates" aria-label="Back to templates"><mat-icon>arrow_back</mat-icon></a>
+    <div class="t">
+      <strong>{{ name() || 'Template' }}</strong>
+      <small>
+        @if (isLive()) { <span class="status-pill ok">Live template</span> } @else { <span class="status-pill">Not live</span> }
+        @if (dirty()) { <span class="status-pill warn">Unsaved changes</span> } @else { <span class="status-pill info">Draft saved</span> }
+      </small>
+    </div>
+    <span class="spacer"></span>
+    <mat-button-toggle-group [value]="device()" (change)="device.set($event.value)" hideSingleSelectionIndicator aria-label="Preview device">
+      <mat-button-toggle value="desktop" matTooltip="Desktop"><mat-icon>desktop_windows</mat-icon></mat-button-toggle>
+      <mat-button-toggle value="tablet" matTooltip="Tablet"><mat-icon>tablet_mac</mat-icon></mat-button-toggle>
+      <mat-button-toggle value="mobile" matTooltip="Mobile"><mat-icon>smartphone</mat-icon></mat-button-toggle>
+    </mat-button-toggle-group>
+    <button mat-button (click)="reset()" matTooltip="Restore this template's original settings"><mat-icon>restart_alt</mat-icon>Reset</button>
+    @if (dirty()) { <button mat-button (click)="discard()"><mat-icon>undo</mat-icon>Discard</button> }
+    <button mat-stroked-button (click)="saveDraft()" [disabled]="busy() || !dirty()"><mat-icon>save</mat-icon>Save draft</button>
+    <button mat-flat-button (click)="publish()" [disabled]="busy()"><mat-icon>rocket_launch</mat-icon>Publish</button>
+  </header>
+  @if (busy() || !cfg()) { <mat-progress-bar mode="indeterminate" /> }
+
+  @if (cfg(); as c) {
+    @let o = options()!;
+    <div class="split">
+      <aside class="panel">
+        <mat-accordion multi>
+          <mat-expansion-panel expanded>
+            <mat-expansion-panel-header><mat-panel-title><mat-icon>palette</mat-icon>Colors</mat-panel-title></mat-expansion-panel-header>
+            <mat-button-toggle-group class="mode" [value]="c.mode" (change)="set('mode', null, $event.value)" hideSingleSelectionIndicator>
+              <mat-button-toggle value="light"><mat-icon>light_mode</mat-icon>Light</mat-button-toggle>
+              <mat-button-toggle value="dark"><mat-icon>dark_mode</mat-icon>Dark</mat-button-toggle>
+            </mat-button-toggle-group>
+            <div class="colors">
+              @for (k of ['primary', 'secondary', 'background', 'surface', 'text', 'muted', 'border']; track k) {
+                <label class="color">
+                  <input type="color" [ngModel]="$any(c.colors)[k]" (ngModelChange)="set('colors', k, $event)" />
+                  <span><strong>{{ k }}</strong><input class="hex" [ngModel]="$any(c.colors)[k]" (change)="set('colors', k, $any($event.target).value)" maxlength="7" /></span>
+                </label>
+              }
+            </div>
+          </mat-expansion-panel>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header><mat-panel-title><mat-icon>text_fields</mat-icon>Typography</mat-panel-title></mat-expansion-panel-header>
+            <mat-form-field class="w-100"><mat-label>Heading font</mat-label>
+              <mat-select [value]="c.typography.headingFont" (selectionChange)="set('typography', 'headingFont', $event.value)">
+                @for (f of o.fonts; track f) { <mat-option [value]="f"><span [style.font-family]="f">{{ f }}</span></mat-option> }
+              </mat-select></mat-form-field>
+            <mat-form-field class="w-100"><mat-label>Body font</mat-label>
+              <mat-select [value]="c.typography.bodyFont" (selectionChange)="set('typography', 'bodyFont', $event.value)">
+                @for (f of o.fonts; track f) { <mat-option [value]="f">{{ f }}</mat-option> }
+              </mat-select></mat-form-field>
+            <label class="slider-label">Base size · {{ c.typography.baseSize }}px</label>
+            <mat-slider min="12" max="22" step="1" discrete class="w-100"><input matSliderThumb [value]="c.typography.baseSize" (valueChange)="set('typography', 'baseSize', $event)" /></mat-slider>
+            <mat-form-field class="w-100"><mat-label>Heading weight</mat-label>
+              <mat-select [value]="c.typography.headingWeight" (selectionChange)="set('typography', 'headingWeight', $event.value)">
+                @for (w of [300, 400, 500, 600, 700, 800, 900]; track w) { <mat-option [value]="w">{{ w }}</mat-option> }
+              </mat-select></mat-form-field>
+          </mat-expansion-panel>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header><mat-panel-title><mat-icon>branding_watermark</mat-icon>Logo & favicon</mat-panel-title></mat-expansion-panel-header>
+            <mat-form-field class="w-100"><mat-label>Logo text</mat-label><input matInput [ngModel]="c.branding.logoText" (ngModelChange)="set('branding', 'logoText', $event)" maxlength="40" /></mat-form-field>
+            @for (img of [{ k: 'logoUrl', l: 'Logo image' }, { k: 'faviconUrl', l: 'Favicon' }]; track img.k) {
+              <div class="img-row">
+                @if ($any(c.branding)[img.k]) { <img [src]="$any(c.branding)[img.k]" alt="" /> } @else { <span class="ph"><mat-icon>image</mat-icon></span> }
+                <span class="grow">{{ img.l }}</span>
+                <button mat-stroked-button (click)="pickImage('branding', img.k)">Choose</button>
+                @if ($any(c.branding)[img.k]) { <button mat-icon-button (click)="set('branding', img.k, null)" aria-label="Remove"><mat-icon>close</mat-icon></button> }
+              </div>
+            }
+          </mat-expansion-panel>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header><mat-panel-title><mat-icon>web_asset</mat-icon>Header & navigation</mat-panel-title></mat-expansion-panel-header>
+            <mat-form-field class="w-100"><mat-label>Navigation layout</mat-label>
+              <mat-select [value]="c.header.layout" (selectionChange)="set('header', 'layout', $event.value)">
+                @for (l of o.header_layouts; track l) { <mat-option [value]="l">{{ l }}</mat-option> }
+              </mat-select></mat-form-field>
+            <mat-slide-toggle [checked]="c.header.sticky" (change)="set('header', 'sticky', $event.checked)">Sticky header</mat-slide-toggle>
+            <mat-slide-toggle [checked]="c.header.showThemeToggle" (change)="set('header', 'showThemeToggle', $event.checked)">Visitor light/dark toggle</mat-slide-toggle>
+            <mat-slide-toggle [checked]="c.header.showCta" (change)="set('header', 'showCta', $event.checked)">Call-to-action button</mat-slide-toggle>
+            @if (c.header.showCta) {
+              <mat-form-field class="w-100"><mat-label>CTA label</mat-label><input matInput [ngModel]="c.header.ctaLabel" (ngModelChange)="set('header', 'ctaLabel', $event)" maxlength="40" /></mat-form-field>
+              <mat-form-field class="w-100"><mat-label>CTA link</mat-label><input matInput [ngModel]="c.header.ctaLink" (ngModelChange)="set('header', 'ctaLink', $event)" placeholder="/#contact" /></mat-form-field>
+            }
+          </mat-expansion-panel>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header><mat-panel-title><mat-icon>view_quilt</mat-icon>Hero</mat-panel-title></mat-expansion-panel-header>
+            <mat-form-field class="w-100"><mat-label>Hero layout</mat-label>
+              <mat-select [value]="c.hero.layout" (selectionChange)="set('hero', 'layout', $event.value)">
+                @for (l of o.hero_layouts; track l) { <mat-option [value]="l">{{ l }}</mat-option> }
+              </mat-select></mat-form-field>
+            <mat-slide-toggle [checked]="c.hero.showCodeCard" (change)="set('hero', 'showCodeCard', $event.checked)">Show code card (split layout)</mat-slide-toggle>
+            <div class="img-row">
+              @if (c.hero.backgroundImage) { <img [src]="c.hero.backgroundImage" alt="" /> } @else { <span class="ph"><mat-icon>wallpaper</mat-icon></span> }
+              <span class="grow">Background image<small>Used by the "image" layout</small></span>
+              <button mat-stroked-button (click)="pickImage('hero', 'backgroundImage')">Choose</button>
+              @if (c.hero.backgroundImage) { <button mat-icon-button (click)="set('hero', 'backgroundImage', null)" aria-label="Remove"><mat-icon>close</mat-icon></button> }
+            </div>
+            <label class="slider-label">Image overlay · {{ (c.hero.overlay * 100).toFixed(0) }}%</label>
+            <mat-slider min="0" max="1" step="0.05" class="w-100"><input matSliderThumb [value]="c.hero.overlay" (valueChange)="set('hero', 'overlay', $event)" /></mat-slider>
+          </mat-expansion-panel>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header><mat-panel-title><mat-icon>reorder</mat-icon>Sections · order & visibility</mat-panel-title></mat-expansion-panel-header>
+            <div cdkDropList (cdkDropListDropped)="dropSection($event)" class="sections">
+              @for (s of c.sections; track s.key; let i = $index) {
+                <div class="sec" cdkDrag [class.off]="!s.visible">
+                  <mat-icon class="drag-handle" cdkDragHandle>drag_indicator</mat-icon>
+                  <span class="grow">{{ labels[s.key] || s.key }}</span>
+                  <button mat-icon-button (click)="toggleSection(i)" [matTooltip]="s.visible ? 'Hide section' : 'Show section'"><mat-icon>{{ s.visible ? 'visibility' : 'visibility_off' }}</mat-icon></button>
+                </div>
+              }
+            </div>
+          </mat-expansion-panel>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header><mat-panel-title><mat-icon>dashboard_customize</mat-icon>Cards, buttons & contact</mat-panel-title></mat-expansion-panel-header>
+            <mat-form-field class="w-100"><mat-label>Project card style</mat-label>
+              <mat-select [value]="c.projectCardStyle" (selectionChange)="set('projectCardStyle', null, $event.value)">
+                @for (l of o.project_card_styles; track l) { <mat-option [value]="l">{{ l }}</mat-option> }
+              </mat-select></mat-form-field>
+            <mat-form-field class="w-100"><mat-label>Button style</mat-label>
+              <mat-select [value]="c.buttonStyle" (selectionChange)="set('buttonStyle', null, $event.value)">
+                @for (l of o.button_styles; track l) { <mat-option [value]="l">{{ l }}</mat-option> }
+              </mat-select></mat-form-field>
+            <mat-form-field class="w-100"><mat-label>Contact section layout</mat-label>
+              <mat-select [value]="c.contactLayout" (selectionChange)="set('contactLayout', null, $event.value)">
+                @for (l of o.contact_layouts; track l) { <mat-option [value]="l">{{ l }}</mat-option> }
+              </mat-select></mat-form-field>
+            <label class="slider-label">Corner radius · {{ c.radius }}px</label>
+            <mat-slider min="0" max="32" step="1" discrete class="w-100"><input matSliderThumb [value]="c.radius" (valueChange)="set('radius', null, $event)" /></mat-slider>
+            <mat-slide-toggle [checked]="c.animations" (change)="set('animations', null, $event.checked)">Entrance animations</mat-slide-toggle>
+          </mat-expansion-panel>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header><mat-panel-title><mat-icon>call_to_action</mat-icon>Footer</mat-panel-title></mat-expansion-panel-header>
+            <mat-form-field class="w-100"><mat-label>Footer layout</mat-label>
+              <mat-select [value]="c.footer.layout" (selectionChange)="set('footer', 'layout', $event.value)">
+                @for (l of o.footer_layouts; track l) { <mat-option [value]="l">{{ l }}</mat-option> }
+              </mat-select></mat-form-field>
+            <mat-form-field class="w-100"><mat-label>Footer text</mat-label><input matInput [ngModel]="c.footer.text" (ngModelChange)="set('footer', 'text', $event)" maxlength="300" /></mat-form-field>
+            <mat-slide-toggle [checked]="c.footer.showSocial" (change)="set('footer', 'showSocial', $event.checked)">Show social links</mat-slide-toggle>
+          </mat-expansion-panel>
+        </mat-accordion>
+      </aside>
+
+      <section class="preview">
+        <app-preview-frame [templateKey]="key()" [config]="c" [device]="device()" />
+      </section>
+    </div>
+  }
+</div>

@@ -1,0 +1,155 @@
+import { CrudConfig } from './crud-types';
+
+const status = [
+  { value: 'completed', label: 'Completed' },
+  { value: 'in_progress', label: 'In progress' },
+  { value: 'coming_soon', label: 'Coming soon' },
+  { value: 'maintenance', label: 'Maintenance' },
+];
+const published = [{ value: 'true', label: 'Published' }, { value: 'false', label: 'Draft / hidden' }];
+
+export const CRUD_CONFIGS: Record<string, CrudConfig> = {
+  projects: {
+    title: 'Projects', subtitle: 'Each published project gets its own page at /projects/{slug}.', icon: 'work', singular: 'project',
+    endpoint: 'admin/projects', primary: 'name', reorderable: true, publishKey: 'is_published', dialogWidth: '880px',
+    publicLink: r => (r['is_published'] ? `/projects/${r['slug']}` : null),
+    filters: [{ key: 'published', label: 'Status', options: published }],
+    columns: [
+      { key: 'cover_path', label: '', type: 'image' },
+      { key: 'name', label: 'Project' },
+      { key: 'slug', label: 'Slug' },
+      { key: 'category', label: 'Category', type: 'badge' },
+      { key: 'client.name', label: 'Client' },
+      { key: 'technologies', label: 'Technologies', type: 'chips' },
+      { key: 'is_featured', label: 'Featured', type: 'bool' },
+    ],
+    fields: [
+      { key: 'name', label: 'Project name', type: 'text', required: true, maxLength: 160 },
+      { key: 'slug', label: 'Slug', type: 'text', hint: 'URL: /projects/your-slug (auto-generated if empty)', maxLength: 160 },
+      { key: 'client_id', label: 'Client', type: 'select', optionsFrom: { endpoint: 'admin/clients', value: 'id', label: 'name' } },
+      { key: 'category', label: 'Category', type: 'text', placeholder: 'Web, Mobile, Desktop…', maxLength: 60 },
+      { key: 'status', label: 'Status', type: 'select', options: status, required: true, default: 'completed' },
+      { key: 'role', label: 'My role', type: 'text', maxLength: 160 },
+      { key: 'short_description', label: 'Short description', type: 'textarea', rows: 2, maxLength: 500 },
+      { key: 'description', label: 'Full description', type: 'textarea', rows: 7, hint: 'Separate paragraphs with a blank line.' },
+      { key: 'technologies', label: 'Technologies', type: 'tags' },
+      { key: 'features', label: 'Key features', type: 'tags', placeholder: 'Add a feature and press Enter' },
+      { key: 'project_url', label: 'Project URL', type: 'url', placeholder: 'https://…' },
+      { key: 'github_url', label: 'GitHub URL', type: 'url', placeholder: 'https://github.com/…' },
+      { key: 'domain', label: 'Project domain', type: 'text', placeholder: 'example.com' },
+      { key: 'started_at', label: 'Start date', type: 'date' },
+      { key: 'completed_at', label: 'Completion date', type: 'date' },
+      { key: 'logo_path', label: 'Logo', type: 'image', mediaCategory: 'projects' },
+      { key: 'cover_path', label: 'Cover image', type: 'image', mediaCategory: 'projects' },
+      { key: 'images', label: 'Gallery images', type: 'gallery', mediaCategory: 'gallery' },
+      { key: 'is_featured', label: 'Featured project', type: 'toggle' },
+      { key: 'is_published', label: 'Published', type: 'toggle', hint: 'Only published projects are visible to visitors.' },
+    ],
+  },
+
+  clients: {
+    title: 'Clients', subtitle: 'Only published clients appear on the website. Testimonials show only when approved.', icon: 'handshake', singular: 'client',
+    endpoint: 'admin/clients', primary: 'name', reorderable: true, publishKey: 'is_published',
+    columns: [
+      { key: 'logo_path', label: '', type: 'image' },
+      { key: 'name', label: 'Client' },
+      { key: 'industry', label: 'Industry' },
+      { key: 'location', label: 'Location' },
+      { key: 'projects_count', label: 'Projects' },
+      { key: 'testimonial_approved', label: 'Testimonial', type: 'bool' },
+    ],
+    fields: [
+      { key: 'name', label: 'Client / company name', type: 'text', required: true, maxLength: 160 },
+      { key: 'industry', label: 'Industry', type: 'text', maxLength: 120 },
+      { key: 'location', label: 'Location', type: 'text', maxLength: 160 },
+      { key: 'website_url', label: 'Website URL', type: 'url', placeholder: 'https://…' },
+      { key: 'domain', label: 'Domain', type: 'text', placeholder: 'client.com' },
+      { key: 'project_ids', label: 'Associated projects', type: 'multiselect', optionsFrom: { endpoint: 'admin/projects', value: 'id', label: 'name' } },
+      { key: 'description', label: 'Description', type: 'textarea', rows: 4 },
+      { key: 'logo_path', label: 'Logo', type: 'image', mediaCategory: 'clients' },
+      { key: 'cover_path', label: 'Cover image', type: 'image', mediaCategory: 'clients' },
+      { key: 'testimonial', label: 'Testimonial (optional)', type: 'textarea', rows: 3, hint: 'Only add real testimonials you have permission to publish.' },
+      { key: 'testimonial_author', label: 'Testimonial author', type: 'text' },
+      { key: 'testimonial_approved', label: 'Testimonial approved for publishing', type: 'toggle' },
+      { key: 'is_published', label: 'Published', type: 'toggle' },
+    ],
+  },
+
+  skills: {
+    title: 'Skills', icon: 'bolt', singular: 'skill', endpoint: 'admin/skills', primary: 'name', reorderable: true, publishKey: 'is_published',
+    columns: [{ key: 'name', label: 'Skill' }, { key: 'category', label: 'Category', type: 'badge' }, { key: 'level', label: 'Level', type: 'level' }],
+    fields: [
+      { key: 'name', label: 'Skill', type: 'text', required: true, maxLength: 120 },
+      { key: 'category', label: 'Category', type: 'text', placeholder: 'Frontend, Backend, Mobile, Database…' },
+      { key: 'level', label: 'Proficiency (0–100)', type: 'number', min: 0, max: 100 },
+      { key: 'icon', label: 'Icon (Material Symbol name)', type: 'icon', placeholder: 'code' },
+      { key: 'is_published', label: 'Published', type: 'toggle', default: true },
+    ],
+  },
+
+  experiences: {
+    title: 'Experience', icon: 'timeline', singular: 'experience', endpoint: 'admin/experiences', primary: 'title', reorderable: true, publishKey: 'is_published',
+    columns: [{ key: 'title', label: 'Title' }, { key: 'company', label: 'Company' }, { key: 'start_date', label: 'Start', type: 'date' }, { key: 'is_current', label: 'Current', type: 'bool' }],
+    fields: [
+      { key: 'title', label: 'Title / role', type: 'text', required: true },
+      { key: 'company', label: 'Company / organisation', type: 'text' },
+      { key: 'location', label: 'Location', type: 'text' },
+      { key: 'employment_type', label: 'Employment type', type: 'text', placeholder: 'Full-time, Freelance…' },
+      { key: 'start_date', label: 'Start date', type: 'date' },
+      { key: 'end_date', label: 'End date', type: 'date' },
+      { key: 'is_current', label: 'Current position', type: 'toggle' },
+      { key: 'icon', label: 'Icon (Material Symbol)', type: 'icon', placeholder: 'work' },
+      { key: 'description', label: 'Description', type: 'textarea', rows: 4 },
+      { key: 'technologies', label: 'Technologies', type: 'tags' },
+      { key: 'is_published', label: 'Published', type: 'toggle', default: true },
+    ],
+  },
+
+  services: {
+    title: 'Services', icon: 'design_services', singular: 'service', endpoint: 'admin/services', primary: 'title', reorderable: true, publishKey: 'is_published',
+    columns: [{ key: 'image_path', label: '', type: 'image' }, { key: 'title', label: 'Service' }, { key: 'short_description', label: 'Summary' }],
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', required: true },
+      { key: 'icon', label: 'Icon (Material Symbol)', type: 'icon', placeholder: 'web' },
+      { key: 'short_description', label: 'Short description', type: 'textarea', rows: 2, maxLength: 500 },
+      { key: 'description', label: 'Full description', type: 'textarea', rows: 5 },
+      { key: 'image_path', label: 'Image', type: 'image', mediaCategory: 'services' },
+      { key: 'is_published', label: 'Published', type: 'toggle', default: true },
+    ],
+  },
+
+  'ai-knowledge': {
+    title: 'AskPeds knowledge base', subtitle: 'Answers may use placeholders: {projects_list} {skills_list} {services_list} {experience_list} {clients_list} {contact_email} {contact_phone} {location} {owner_name} {site_name} {social_links} {project_count}',
+    icon: 'menu_book', singular: 'knowledge entry', endpoint: 'admin/ai-knowledge', primary: 'question', publishKey: 'is_active', dialogWidth: '820px',
+    filters: [{ key: 'faq', label: 'Type', options: [{ value: 'true', label: 'FAQs only' }, { value: 'false', label: 'Non-FAQ' }] }],
+    columns: [{ key: 'question', label: 'Question' }, { key: 'intent.label', label: 'Intent' }, { key: 'keywords', label: 'Keywords', type: 'chips' },
+      { key: 'is_faq', label: 'FAQ', type: 'bool' }, { key: 'is_suggested', label: 'Suggested', type: 'bool' }, { key: 'hits', label: 'Hits' }],
+    fields: [
+      { key: 'question', label: 'Question', type: 'text', required: true, span: 2, maxLength: 255 },
+      { key: 'answer', label: 'Answer', type: 'textarea', required: true, rows: 5, maxLength: 5000 },
+      { key: 'intent_id', label: 'Intent category', type: 'select', optionsFrom: { endpoint: 'admin/ai-intents', value: 'id', label: 'label' } },
+      { key: 'priority', label: 'Priority (0–100)', type: 'number', min: 0, max: 100, default: 0 },
+      { key: 'keywords', label: 'Keywords & phrases', type: 'tags', hint: 'Words or phrases visitors may use. Multi-word phrases count double.' },
+      { key: 'link_label', label: 'Link label', type: 'text', placeholder: 'Projects' },
+      { key: 'link_route', label: 'Link route', type: 'text', placeholder: '/#projects or https://…' },
+      { key: 'is_faq', label: 'Show as FAQ', type: 'toggle' },
+      { key: 'is_suggested', label: 'Suggested question', type: 'toggle' },
+      { key: 'is_active', label: 'Active', type: 'toggle', default: true },
+    ],
+  },
+
+  'ai-intents': {
+    title: 'AskPeds intents', subtitle: 'Intent categories recognised from keywords; the default response is used when no knowledge entry matches well.',
+    icon: 'category', singular: 'intent', endpoint: 'admin/ai-intents', primary: 'label', publishKey: 'is_active',
+    columns: [{ key: 'label', label: 'Intent' }, { key: 'name', label: 'Key' }, { key: 'keywords', label: 'Keywords', type: 'chips' }, { key: 'knowledge_count', label: 'Entries' }],
+    fields: [
+      { key: 'label', label: 'Label', type: 'text', required: true },
+      { key: 'name', label: 'Key (lowercase_with_underscores)', type: 'text', required: true, maxLength: 60 },
+      { key: 'keywords', label: 'Keywords & phrases', type: 'tags' },
+      { key: 'default_response', label: 'Default response', type: 'textarea', rows: 4 },
+      { key: 'link_label', label: 'Link label', type: 'text' },
+      { key: 'link_route', label: 'Link route', type: 'text', placeholder: '/#contact' },
+      { key: 'is_active', label: 'Active', type: 'toggle', default: true },
+    ],
+  },
+};

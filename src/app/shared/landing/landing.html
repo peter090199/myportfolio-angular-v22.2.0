@@ -1,19 +1,13 @@
-
-<section id="home" class="hero fade-section" #fadeSection>
-    <app-home></app-home>
-</section>
-<section id="projects" class="hero fade-section" #fadeSection>
-    <app-projects></app-projects>
-</section>
-<section id="skills" class="hero fade-section" #fadeSection>
-    <app-skills></app-skills>
-</section>
-<section id="experience" class="hero fade-section" #fadeSection>
-    <app-experience></app-experience>
-</section>
-<section id="contact" class="hero fade-section" #fadeSection>
-    <app-contact></app-contact>
-</section>
-<section id="about" class="hero fade-section" #fadeSection>
-    <app-about></app-about>
-</section>
+@for (key of site.sections(); track key; let i = $index) {
+  @switch (key) {
+    @case ('hero') { <section id="home" class="hero-section"><app-home /></section> }
+    @case ('about') { <section id="about" class="p-section" [class.alt]="i % 2 === 1"><app-about /></section> }
+    @case ('skills') { <section id="skills" class="p-section" [class.alt]="i % 2 === 1"><app-skills /></section> }
+    @case ('projects') { <section id="projects" class="p-section" [class.alt]="i % 2 === 1"><app-projects /></section> }
+    @case ('experience') { <section id="experience" class="p-section" [class.alt]="i % 2 === 1"><app-experience /></section> }
+    @case ('services') { @if (site.content().services.length) { <section id="services" class="p-section" [class.alt]="i % 2 === 1"><app-services /></section> } }
+    @case ('clients') { @if (site.content().clients.length) { <section id="clients" class="p-section" [class.alt]="i % 2 === 1"><app-clients /></section> } }
+    @case ('askpeds') { @if (site.askpeds()?.enabled !== false) { <section id="askpeds" class="p-section" [class.alt]="i % 2 === 1"><app-askpeds-section /></section> } }
+    @case ('contact') { <section id="contact" class="p-section" [class.alt]="i % 2 === 1"><app-contact /></section> }
+  }
+}

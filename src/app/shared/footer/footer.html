@@ -1,22 +1,57 @@
-<footer class="footer">
-  <div class="footer-container">
-    <div class="footer-brand">
-      <div class="footer-logo">&lt;/&gt;</div>
-      <div>
-        <strong>PEDRO<span>.</span></strong>
-        <small>Software Developer</small>
+<footer class="footer" [attr.data-layout]="layout()">
+  <div class="p-container">
+    @if (layout() === 'columns') {
+      <div class="cols">
+        <div class="col brand-col">
+          <div class="brand"><span class="mark">&lt;/&gt;</span><strong>{{ brand() }}</strong></div>
+          @if (s().tagline) { <p class="muted">{{ s().tagline }}</p> }
+          @if (s().availability_text) { <p class="status"><span class="dot"></span>{{ s().availability_text }}</p> }
+        </div>
+        <div class="col">
+          <h4>Navigate</h4>
+          @for (m of links(); track m.id) {
+            @let l = resolve(m);
+            @if (l.kind === 'internal') { <a [routerLink]="l.path" [fragment]="l.fragment">{{ m.label || m.menu_name }}</a> }
+            @else if (l.kind === 'external') { <a [href]="l.href" target="_blank" rel="noopener">{{ m.label || m.menu_name }}</a> }
+          }
+        </div>
+        @for (g of groups(); track g.id) {
+          <div class="col">
+            <h4>{{ g.label || g.menu_name }}</h4>
+            @for (m of g.children; track m.id) {
+              @let l = resolve(m);
+              @if (l.kind === 'internal') { <a [routerLink]="l.path" [fragment]="l.fragment">{{ m.label || m.menu_name }}</a> }
+              @else if (l.kind === 'external') { <a [href]="l.href" target="_blank" rel="noopener">{{ m.label || m.menu_name }}</a> }
+            }
+          </div>
+        }
+        <div class="col">
+          <h4>Contact</h4>
+          @if (s().contact_email) { <a [href]="'mailto:' + s().contact_email">{{ s().contact_email }}</a> }
+          @if (s().contact_phone) { <span class="muted">{{ s().contact_phone }}</span> }
+          @if (s().contact_location) { <span class="muted">{{ s().contact_location }}</span> }
+        </div>
       </div>
-    </div>
+    } @else {
+      <div class="row">
+        <div class="brand"><span class="mark">&lt;/&gt;</span>
+          <div><strong>{{ brand() }}</strong>@if (layout() === 'simple' && s().tagline) { <small>{{ s().tagline }}</small> }</div>
+        </div>
+        @if (layout() === 'simple' && s().availability_text) {
+          <p class="status"><span class="dot"></span>{{ s().availability_text }}</p>
+        }
+      </div>
+    }
 
-    <div class="footer-status">
-      <span class="status-dot"></span>
-      <span>Available for projects</span>
-    </div>
-
-    <div class="footer-bottom">
-      <span>Built with Angular v22.1.3</span>
-      <span>•</span>
-      <span>© {{ currentYear }} </span>
+    <div class="bottom">
+      <span>© {{ currentYear }} {{ s().owner_name || brand() }}@if (note()) { · {{ note() }} }</span>
+      @if (socials().length) {
+        <div class="socials">
+          @for (l of socials(); track l.url) {
+            <a [href]="l.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="l.label"><app-social-icon [label]="l.label" [icon]="l.icon" /></a>
+          }
+        </div>
+      }
     </div>
   </div>
 </footer>

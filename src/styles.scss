@@ -1,290 +1,195 @@
-// ===== Angular Material theme =====
+// =====================================================================
+//  Angular Material (M3) — base theme. `color-scheme` theme-type emits
+//  light-dark() tokens, so dark templates simply flip `color-scheme`.
+//  The template engine (ThemeService) then overrides --mat-sys-* tokens
+//  on <html> with the published template's colours and fonts.
+// =====================================================================
 @use '@angular/material' as mat;
 
 html {
-  height: 100%;
-  color-scheme: dark;
-
-  @include mat.theme((
-    color: (
-      theme-type: dark,
-      primary: mat.$azure-palette,
-      tertiary: mat.$blue-palette,
-    ),
-    typography: Roboto,
-    density: 0,
-  ));
-}
-
-.section-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 38px;
-  height: 38px;
-
-  margin-bottom: 18px;
-
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 9px;
-
-  color: var(--mat-sys-on-surface-variant);
-
-  font-family: var(--font-mono, monospace);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.section-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.section-title-row {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-/* 02 */
-.section-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 38px;
-  height: 38px;
-
-  flex-shrink: 0;
-
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 50%;
-
-  color: var(--mat-sys-primary);
-
-  font-family: var(--font-mono, monospace);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-/* Projects */
-.section-title {
-  color: var(--mat-sys-on-surface);
-
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -2px;
-}
-
-.section-title::after {
-  content: '.';
-  color: var(--mat-sys-primary);
-}
-
-/* Description */
-.section-description {
-  max-width: 600px;
-
-  margin: 0;
-  padding-left: 54px;
-
-  color: var(--mat-sys-on-surface-variant);
-
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-/* Mobile */
-@media (max-width: 600px) {
-
-  .section-heading {
-    gap: 14px;
-  }
-
-  .section-title-row {
-    gap: 12px;
-  }
-
-  .section-badge {
-    width: 32px;
-    height: 32px;
-
-    font-size: 10px;
-  }
-
-  .section-title {
-    font-size: 2.5rem;
-  }
-
-  .section-description {
-    padding-left: 44px;
-    font-size: 13px;
-  }
-}
-// Re-theme Material to light mode when your toggle sets data-theme="light"
-[data-theme='light'] {
   color-scheme: light;
-
   @include mat.theme((
-    color: (
-      theme-type: light,
-      primary: mat.$azure-palette,
-      tertiary: mat.$blue-palette,
-    ),
-    typography: Roboto,
+    color: (theme-type: color-scheme, primary: mat.$azure-palette, tertiary: mat.$blue-palette),
+    typography: (plain-family: 'Inter, system-ui, sans-serif', brand-family: 'Inter, system-ui, sans-serif'),
     density: 0,
   ));
-}
-
-// ===== Your custom design system variables =====
-:root {
-  --bg-primary: #070810;
-  --bg-secondary: #0f1119;
-  --bg-card: rgba(255, 255, 255, 0.04);
-  --border-color: rgba(255, 255, 255, 0.08);
-  --text-primary: #ffffff;
-  --text-secondary: #8c91a3;
-  --text-muted: #686e7d;
-  --accent: #8178ff;
-  --accent-glow: #56e39f;
-}
-
-[data-theme='light'] {
-  --bg-primary: #f7f7fb;
-  --bg-secondary: #ffffff;
-  --bg-card: rgba(0, 0, 0, 0.03);
-  --border-color: rgba(0, 0, 0, 0.08);
-  --text-primary: #14151f;
-  --text-secondary: #4a4f5e;
-  --text-muted: #767c8c;
-  --accent: #6c5ce7;
-  --accent-glow: #2ecc71;
-}
-
-// ===== Base page setup =====
-html {
+  // Modern touches for Material components
+  @include mat.button-overrides((filled-container-shape: 12px, outlined-container-shape: 12px, protected-container-shape: 12px, text-container-shape: 12px));
+  @include mat.card-overrides((elevated-container-shape: 16px, outlined-container-shape: 16px));
+  @include mat.dialog-overrides((container-shape: 20px));
+  @include mat.form-field-overrides((outlined-container-shape: 12px));
   scroll-behavior: smooth;
-  font-size: 16px;
-}
-
-body {
-  margin: 0;
   height: 100%;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-
-  font-family: Verdana;
-  font-size: 11px;
-  line-height: 1.6;
-
-  -webkit-font-smoothing: antialiased;
-  transition: background 0.3s ease, color 0.3s ease;
 }
 
-*,
-*::before,
-*::after {
-  font-family: Verdana;
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: Verdana;
-  font-weight: 200;
-}
-
-p {
-  font-size: 16px;
-}
-
-button,
-input,
-textarea,
-select {
-  font-family: Verdana;
-}
-
-.hero {
-  padding: 150px max(20px, calc((100vw - 1180px) / 2)) 80px;
-  display: flex;
-  align-items: center;
-  background: radial-gradient(circle at 80% 30%, rgba(100, 90, 255, 0.12), transparent 35%);
-}
-
-.hero-container {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px;
-  align-items: center;
-}
-
-.description {
-  max-width: 560px;
-  margin-top: 30px;
-  color: var(--text-secondary);
-  line-height: 1.8;
-}
-
-.header-h1 {
-  max-width: 800px;
-  margin: 0;
-  font-size: clamp(50px, 2vw, 85px);
-  line-height: 0.98;
-  letter-spacing: -0.06em;
-}
-
-.number,
-.eyebrow {
-  color: var(--accent);
-  font-family: var(--font-mono);
-}
-
-.eyebrow {
-  margin-top: 30px;
-}
-
-h1 span {
-  background: linear-gradient(100deg, var(--text-primary), var(--accent), #65dfff);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-h1 strong {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--text-muted);
-}
-
-@media (max-width: 900px) {
-  html {
-    font-size: 15px;
-  }
-
-  body {
-    font-size: 12px;
-  }
-}
-
-@media (max-width: 600px) {
-  html {
-    font-size: 14px;
-  }
-
-  body {
-    font-size: 14px;
-  }
-}
-
-html,
 body {
-  overscroll-behavior-y: none;
+  margin: 0;
+  min-height: 100%;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  -webkit-font-smoothing: antialiased;
 }
+
+*, *::before, *::after { box-sizing: border-box; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.spacer { flex: 1 1 auto; }
+.muted { color: var(--mat-sys-on-surface-variant); }
+.w-100 { width: 100%; }
+
+.snack-success { --mat-snack-bar-container-color: #166534; --mat-snack-bar-supporting-text-color: #fff; }
+.snack-error { --mat-snack-bar-container-color: #b91c1c; --mat-snack-bar-supporting-text-color: #fff; }
+
+// =====================================================================
+//  PUBLIC SITE — template-driven design system (variables set by ThemeService)
+// =====================================================================
+html.site-theme {
+  body {
+    background: var(--tpl-bg);
+    color: var(--tpl-text);
+    font-family: var(--tpl-font-body);
+    font-size: var(--tpl-base-size);
+    transition: background .3s ease, color .3s ease;
+  }
+  h1, h2, h3, h4, .p-heading {
+    font-family: var(--tpl-font-heading);
+    font-weight: var(--tpl-heading-weight);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin: 0;
+    color: var(--tpl-text);
+  }
+  p { margin: 0; }
+  ::selection { background: color-mix(in srgb, var(--tpl-primary) 30%, transparent); }
+}
+
+.p-container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 32px); }
+.p-section { padding: clamp(64px, 9vw, 112px) 0; scroll-margin-top: 72px; position: relative; }
+.p-section.alt { background: var(--tpl-surface); }
+
+.p-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--tpl-primary); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  &::before { content: ''; width: 22px; height: 2px; background: currentColor; border-radius: 2px; }
+}
+.p-title { font-size: clamp(1.9rem, 4vw, 2.9rem); margin-top: 12px !important; }
+.p-lead { color: var(--tpl-muted); font-size: 1.06rem; max-width: 640px; margin-top: 14px !important; line-height: 1.75; }
+.p-head { margin-bottom: clamp(32px, 5vw, 52px); }
+.p-head.center { text-align: center; .p-lead { margin-left: auto; margin-right: auto; } }
+
+.p-muted { color: var(--tpl-muted); }
+.p-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+  background: var(--tpl-primary-soft); color: var(--tpl-primary); font-size: .8rem; font-weight: 600;
+  .mat-icon { font-size: 16px; width: 16px; height: 16px; }
+}
+.p-chip.neutral { background: color-mix(in srgb, var(--tpl-text) 6%, transparent); color: var(--tpl-text); }
+
+.p-surface {
+  background: var(--tpl-bg); border: 1px solid var(--tpl-border); border-radius: var(--tpl-radius);
+}
+.p-section.alt .p-surface { background: var(--tpl-bg); }
+
+// ---- Buttons: style driven by data-btn ----
+.p-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; border: 1.5px solid var(--tpl-primary); cursor: pointer;
+  background: var(--tpl-primary); color: var(--tpl-on-primary);
+  font: 600 .95rem var(--tpl-font-body); text-decoration: none; white-space: nowrap;
+  border-radius: 12px; transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+  &:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--tpl-primary) 70%, transparent); }
+  &:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+  &.ghost { background: transparent; color: var(--tpl-text); border-color: var(--tpl-border); }
+  &.ghost:hover { border-color: var(--tpl-primary); color: var(--tpl-primary); box-shadow: none; }
+  .mat-icon { font-size: 19px; width: 19px; height: 19px; }
+}
+[data-btn='pill'] .p-btn { border-radius: 999px; }
+[data-btn='square'] .p-btn { border-radius: 2px; }
+[data-btn='outline'] .p-btn:not(.ghost) { background: transparent; color: var(--tpl-primary); }
+[data-btn='outline'] .p-btn:not(.ghost):hover { background: var(--tpl-primary); color: var(--tpl-on-primary); }
+
+// ---- Reveal animation ----
+[data-anim='on'] .reveal { animation: p-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes p-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+// ---- Template personalities (presentation only; content is identical) ----
+[data-template='creative-studio'] {
+  .p-title { background: linear-gradient(100deg, var(--tpl-text) 10%, var(--tpl-primary) 55%, var(--tpl-secondary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .p-eyebrow::before { background: linear-gradient(90deg, var(--tpl-primary), var(--tpl-secondary)); }
+  .p-btn:not(.ghost) { background: linear-gradient(120deg, var(--tpl-primary), var(--tpl-secondary)); border-color: transparent; }
+}
+[data-template='dark-developer'] {
+  .p-eyebrow { font-family: 'JetBrains Mono', monospace; text-transform: none; letter-spacing: 0; &::before { content: '//'; width: auto; height: auto; background: none; } }
+  .p-section:not(.alt) { background-image: radial-gradient(color-mix(in srgb, var(--tpl-primary) 14%, transparent) 1px, transparent 1px); background-size: 28px 28px; }
+}
+[data-template='corporate-professional'] {
+  .p-section { border-top: 1px solid var(--tpl-border); }
+  .p-title { text-transform: none; letter-spacing: -0.01em; }
+  .p-eyebrow::before { width: 4px; height: 14px; }
+}
+[data-template='modern-minimal'] {
+  .p-eyebrow { color: var(--tpl-muted); &::before { display: none; } }
+  .p-title { font-weight: 500; letter-spacing: -0.035em; }
+}
+[data-template='personal-brand'] {
+  .p-title { font-style: italic; }
+}
+
+// =====================================================================
+//  ADMIN — shared helpers
+// =====================================================================
+.admin-page { padding: clamp(16px, 3vw, 32px); max-width: 1400px; margin: 0 auto; }
+.admin-page-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
+  h1 { margin: 0; font: 600 1.6rem/1.2 Inter, sans-serif; letter-spacing: -0.02em; }
+  p { margin: 6px 0 0; color: var(--mat-sys-on-surface-variant); }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+}
+.admin-card {
+  background: var(--mat-sys-surface-container-lowest); border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 16px; padding: 20px;
+}
+.admin-toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px;
+  .mat-mdc-form-field { min-width: 220px; }
+  .mat-mdc-form-field-subscript-wrapper { display: none; }
+}
+.status-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--mat-sys-surface-container-high); color: var(--mat-sys-on-surface-variant);
+  &.ok { background: #dcfce7; color: #166534; }
+  &.warn { background: #fef3c7; color: #92400e; }
+  &.info { background: #dbeafe; color: #1e40af; }
+  &.danger { background: #fee2e2; color: #991b1b; }
+}
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px;
+  .span-2 { grid-column: span 2; }
+  @media (max-width: 720px) { grid-template-columns: 1fr; .span-2 { grid-column: auto; } }
+}
+.empty-state { text-align: center; padding: 48px 16px; color: var(--mat-sys-on-surface-variant);
+  .mat-icon { font-size: 44px; width: 44px; height: 44px; opacity: .5; }
+}
+.cdk-drag-preview { box-shadow: 0 12px 32px rgba(0, 0, 0, .18); border-radius: 12px; background: var(--mat-sys-surface); }
+.cdk-drag-placeholder { opacity: .35; }
+.cdk-drag-animating, .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) { transition: transform 200ms cubic-bezier(0, 0, .2, 1); }
+.drag-handle { cursor: grab; color: var(--mat-sys-on-surface-variant); }
+
+// Navbar dropdown panels render in the CDK overlay, outside the navbar component.
+.nav-dropdown {
+  min-width: 220px !important;
+  .item-text { display: flex; flex-direction: column; line-height: 1.3; small { opacity: .65; font-size: 12px; } }
+  .ext { margin-left: 8px; font-size: 16px !important; width: 16px !important; height: 16px !important; }
+  .is-hidden { opacity: .45; }
+}
+
+// Dialog forms: give the first outlined field room for its floating label.
+.mat-mdc-dialog-content > form, .mat-mdc-dialog-content > app-dynamic-form { display: block; padding-top: 8px; }
+.mat-mdc-dialog-content { max-height: 72vh; }
+p { margin: 0 0 .5em; }
+html.site-theme p { margin: 0; }

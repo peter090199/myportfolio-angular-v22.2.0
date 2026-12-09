@@ -1,0 +1,82 @@
+<div class="admin-page">
+  <div class="admin-page-head">
+    <div>
+      <h1>Website templates</h1>
+      <p>Pick a design, customize it as a private draft, preview on any device, then publish. Your content is shared by every template.</p>
+    </div>
+    <div class="actions">
+      @if (history().length > 1) { <button mat-stroked-button (click)="rollback()"><mat-icon>undo</mat-icon>Roll back last publish</button> }
+    </div>
+  </div>
+
+  @if (!index() || busy()) { <mat-progress-bar mode="indeterminate" /> }
+
+  @if (index(); as idx) {
+    <div class="gallery">
+      @for (t of idx.templates; track t.key) {
+        @let c = t.defaults.colors;
+        <article class="tpl admin-card" [class.live]="t.is_live">
+          <!-- Mini rendering of the template's actual layout & palette -->
+          <button type="button" class="mock" (click)="preview(t)" [style.background]="c.background" [style.color]="c.text"
+                  [style.font-family]="t.defaults.typography.bodyFont" [attr.aria-label]="'Preview ' + t.name">
+            <div class="m-nav" [style.border-color]="c.border" [class.center]="t.defaults.header.layout === 'centered'">
+              <span class="m-logo" [style.background]="c.primary"></span>
+              <span class="m-links"><i [style.background]="c.muted"></i><i [style.background]="c.muted"></i><i [style.background]="c.muted"></i></span>
+            </div>
+            <div class="m-hero" [attr.data-l]="t.defaults.hero.layout">
+              <div class="m-text">
+                <b [style.font-family]="t.defaults.typography.headingFont" [style.font-weight]="t.defaults.typography.headingWeight">Hi, I'm Pedro</b>
+                <i [style.background]="c.muted"></i><i class="short" [style.background]="c.muted"></i>
+                <span class="m-btn" [style.background]="t.defaults.buttonStyle === 'outline' ? 'transparent' : c.primary" [style.border-color]="c.primary"
+                      [style.border-radius]="t.defaults.buttonStyle === 'pill' ? '99px' : t.defaults.buttonStyle === 'square' ? '1px' : '4px'"></span>
+              </div>
+              @if (t.defaults.hero.showCodeCard && t.defaults.hero.layout === 'split') { <div class="m-code"></div> }
+            </div>
+            <div class="m-cards" [attr.data-card]="t.defaults.projectCardStyle">
+              @for (i of [1, 2, 3]; track i) {
+                <span [style.background]="t.defaults.projectCardStyle === 'overlay' ? c.primary : c.surface" [style.border-color]="c.border" [style.border-radius.px]="t.defaults.radius / 2"></span>
+              }
+            </div>
+            <span class="hover"><mat-icon>visibility</mat-icon>Live preview</span>
+          </button>
+
+          <div class="info">
+            <div class="title-row">
+              <h3>{{ t.name }}</h3>
+              @if (t.is_live) { <span class="status-pill ok">Live</span> }
+              @else if (t.has_draft) { <span class="status-pill warn" [matTooltip]="'Draft saved ' + (t.draft_updated_at | date: 'medium')">Draft</span> }
+            </div>
+            <p>{{ t.description }}</p>
+            <div class="swatches">
+              @for (col of [c.primary, c.secondary, c.background, c.surface, c.text]; track $index) { <span [style.background]="col"></span> }
+              <small>{{ t.defaults.typography.headingFont }} / {{ t.defaults.typography.bodyFont }}</small>
+            </div>
+            <div class="btns">
+              <button mat-stroked-button (click)="preview(t)"><mat-icon>devices</mat-icon>Preview</button>
+              <a mat-stroked-button [routerLink]="['/admin/templates', t.key]"><mat-icon>tune</mat-icon>Customize</a>
+              @if (!t.is_live || t.has_draft) {
+                <button mat-flat-button (click)="publish(t)"><mat-icon>rocket_launch</mat-icon>{{ t.is_live ? 'Publish draft' : 'Activate' }}</button>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <div class="admin-card history">
+      <h2>Publication history</h2>
+      <p class="muted">Every publish is recorded. Roll back to any earlier version — it is republished as a new entry.</p>
+      <div class="rows">
+        @for (h of history(); track h.id) {
+          <div class="h-row" [class.current]="h.is_current">
+            <span class="dot"></span>
+            <div class="h-main"><strong>#{{ h.id }} · {{ h.template.name }}</strong>
+              <small>{{ h.published_at | date: 'medium' }}@if (h.publisher) { · {{ h.publisher.username || h.publisher.email }} }@if (h.note) { · {{ h.note }} }</small></div>
+            @if (h.is_current) { <span class="status-pill ok">Live</span> }
+            @else { <button mat-button (click)="rollback(h)"><mat-icon>history</mat-icon>Restore</button> }
+          </div>
+        } @empty { <p class="muted">Nothing published yet.</p> }
+      </div>
+    </div>
+  }
+</div>

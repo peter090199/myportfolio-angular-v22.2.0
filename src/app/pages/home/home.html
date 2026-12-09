@@ -1,124 +1,62 @@
-<div class="hero-container">
-  <div class="hero-content">
-  <span class="section-badge">01</span>
-    <div class="hero-intro">
-      <span class="header-h1">
-        Hi, I'm <strong>Yorpo, Pedro L.</strong>
-      </span>
+<div class="hero" [attr.data-layout]="layout()" [style.background-image]="bg() ? 'url(' + bg() + ')' : null">
+  @if (bg()) { <div class="overlay"></div> }
+  <div class="p-container hero-grid">
+    <div class="hero-content reveal">
+      @if (s().availability_text) {
+        <span class="p-chip availability"><span class="dot"></span>{{ s().availability_text }}</span>
+      }
 
-      <p class="description">
-        I design and build reliable web, mobile and business applications
-        using modern technologies and clean architecture.
-      </p>
+      <h1 class="hero-title">
+        <span class="greet">{{ s().hero_greeting }}</span>
+        <span class="name">{{ s().hero_title || s().owner_name }}</span>
+      </h1>
+
+      @if (phrases().length) {
+        <p class="role" aria-live="polite"><span>{{ typedText() }}</span><span class="caret">|</span></p>
+      }
+
+      @if (s().hero_subtitle) { <p class="description">{{ s().hero_subtitle }}</p> }
+
+      <div class="actions">
+        @let c = cta();
+        @if (c.kind === 'internal') {
+          <a class="p-btn" [routerLink]="c.path" [fragment]="c.fragment">
+            <span>{{ s().hero_primary_cta_label || 'View my work' }}</span><mat-icon>arrow_outward</mat-icon>
+          </a>
+        } @else if (c.kind === 'external') {
+          <a class="p-btn" [href]="c.href" target="_blank" rel="noopener"><span>{{ s().hero_primary_cta_label || 'View my work' }}</span><mat-icon>arrow_outward</mat-icon></a>
+        }
+        @if (s().resume_url) {
+          <a class="p-btn ghost" [href]="s().resume_url" download>
+            <mat-icon>download</mat-icon><span>Download Resume</span>
+          </a>
+        }
+      </div>
+
+      @if (s().hero_stack?.length) {
+        <ul class="stack" aria-label="Main technologies">
+          @for (t of s().hero_stack; track t) { <li>{{ t }}</li> }
+        </ul>
+      }
     </div>
 
-    <!-- ACTION BUTTONS -->
-    <div class="actions">
-      <a mat-raised-button color="primary" href="#projects" >
-        <span>View my work</span>
-        <mat-icon>arrow_outward</mat-icon></a>
-        
-      <a mat-stroked-button
-        href="assets/resume/pedroyorpo-resume.pdf"
-        download="pedroyorpo-resume.pdf">
-        <mat-icon>download</mat-icon>
-        <span>Download Resume</span>
-      </a>
-
-    </div>
-
-    <!-- TECHNOLOGY STACK -->
-    <div class="stack">
-
-      <span>
-        <mat-icon>code</mat-icon>
-        <span>Angular</span>
-      </span>
-
-      <span>
-        <mat-icon>terminal</mat-icon>
-        <span>C#</span>
-      </span>
-
-      <span>
-        <mat-icon>code</mat-icon>
-        <span>PHP</span>
-      </span>
-
-      <span>
-        <mat-icon>storage</mat-icon>
-        <span>Laravel</span>
-      </span>
-
-      <span>
-        <mat-icon>code</mat-icon>
-        <span>Ionic</span>
-      </span>
-
-    </div>
-
+    @if (showCode()) {
+      <div class="terminal reveal" aria-hidden="true">
+        <div class="terminal-header">
+          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+          <span class="terminal-title">developer.ts</span>
+        </div>
+        <div class="terminal-body">
+          <p><small>01</small><b>const</b> developer = &#123;</p>
+          <p><small>02</small>&nbsp;&nbsp;name: <i>'{{ s().owner_name || s().hero_title }}'</i>,</p>
+          @if (phrases()[0]) { <p><small>03</small>&nbsp;&nbsp;role: <i>'{{ phrases()[0] }}'</i>,</p> }
+          @if (stackLine()) { <p><small>04</small>&nbsp;&nbsp;stack: [<i>{{ stackLine() }}</i>],</p> }
+          <p><small>05</small>&nbsp;&nbsp;coffee: <em>true</em>,</p>
+          <p><small>06</small>&nbsp;&nbsp;status: <i>'building'</i></p>
+          <p><small>07</small>&#125;;</p>
+          <p class="cursor">▊</p>
+        </div>
+      </div>
+    }
   </div>
-
-
-  <!-- TERMINAL -->
-  <mat-card class="terminal">
-
-    <!-- TERMINAL HEADER -->
-    <mat-card-header class="terminal-header">
-
-      <span class="dot red"></span>
-      <span class="dot yellow"></span>
-      <span class="dot green"></span>
-
-      <span class="terminal-title">
-        developer.ts
-      </span>
-
-    </mat-card-header>
-
-
-    <!-- TERMINAL CONTENT -->
-    <mat-card-content class="terminal-body">
-
-      <p>
-        <small>01</small>
-        <b>const</b> developer = &#123;
-      </p>
-
-      <p>
-        <small>02</small>
-        name: <i>'Pedro L. Jr.'</i>,
-      </p>
-
-      <p>
-        <small>03</small>
-        role: <i>'Software Engineer'</i>,
-      </p>
-
-      <p>
-        <small>04</small>
-        focus: <i>'Full Stack'</i>,
-      </p>
-
-      <p>
-        <small>05</small>
-        coffee: <em>true</em>,
-      </p>
-
-      <p>
-        <small>06</small>
-        status: <i>'building'</i>
-      </p>
-
-      <p>
-        <small>07</small>
-        &#125;;
-      </p>
-
-      <p class="cursor">▊</p>
-
-    </mat-card-content>
-
-  </mat-card>
-
 </div>

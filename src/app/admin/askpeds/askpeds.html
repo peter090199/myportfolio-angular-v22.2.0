@@ -1,0 +1,88 @@
+<div class="admin-page">
+  <div class="admin-page-head">
+    <div>
+      <h1>AskPeds AI</h1>
+      <p>A custom rule-based assistant: keyword & phrase matching, intent recognition and similarity scoring over your knowledge base. No paid AI API.</p>
+    </div>
+  </div>
+
+  <mat-tab-group animationDuration="150ms" mat-stretch-tabs="false" class="tabs">
+    <mat-tab>
+      <ng-template mat-tab-label><mat-icon>insights</mat-icon>Analytics</ng-template>
+      @if (analytics(); as a) {
+        <div class="kpis">
+          <div class="admin-card kpi"><span>Conversations</span><strong>{{ a.conversations }}</strong></div>
+          <div class="admin-card kpi"><span>Questions asked</span><strong>{{ a.questions }}</strong></div>
+          <div class="admin-card kpi"><span>Answered</span><strong>{{ a.answered }}</strong></div>
+          <div class="admin-card kpi"><span>Answer rate</span><strong>{{ a.answer_rate }}%</strong></div>
+        </div>
+        <div class="grid2">
+          <div class="admin-card">
+            <h3>Questions per day (14 days)</h3>
+            <div class="bars">
+              @for (d of a.daily; track d.day) {
+                <div class="bar" [title]="d.day + ': ' + d.total"><span [style.height.%]="(d.total / maxDaily()) * 100"></span><small>{{ d.day | date: 'd' }}</small></div>
+              } @empty { <p class="muted">No questions yet.</p> }
+            </div>
+          </div>
+          <div class="admin-card">
+            <h3>Top intents</h3>
+            @for (i of a.top_intents; track i.intent) {
+              <div class="rank"><span>{{ i.intent }}</span><span class="track"><span [style.width.%]="(i.total / a.top_intents[0].total) * 100"></span></span><strong>{{ i.total }}</strong></div>
+            } @empty { <p class="muted">No data yet.</p> }
+          </div>
+          <div class="admin-card">
+            <h3>Most-used answers</h3>
+            @for (k of a.top_knowledge; track k.id) { <div class="rank"><span class="q">{{ k.question }}</span><strong>{{ k.hits }}</strong></div> }
+            @empty { <p class="muted">No data yet.</p> }
+          </div>
+          <div class="admin-card">
+            <h3>Unanswered questions <small class="muted">— teach AskPeds</small></h3>
+            @for (u of a.unanswered; track u.text) {
+              <div class="un"><span class="q">“{{ u.text }}”</span><small class="muted">×{{ u.total }}</small>
+                <button mat-button (click)="teach(u.text)"><mat-icon>school</mat-icon>Add answer</button></div>
+            } @empty { <p class="muted">Every question was answered. 🎉</p> }
+          </div>
+        </div>
+      } @else { <mat-progress-bar mode="indeterminate" /> }
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label><mat-icon>menu_book</mat-icon>Knowledge & FAQs</ng-template>
+      <app-crud-page crud="ai-knowledge" />
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label><mat-icon>category</mat-icon>Intents</ng-template>
+      <app-crud-page crud="ai-intents" />
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label><mat-icon>tune</mat-icon>Welcome & fallback</ng-template>
+      <div class="pad">
+        @if (settings()) { <app-settings-group-card [group]="behaviour" [values]="settings()" /> }
+        <p class="muted">Suggested questions shown in the widget are the knowledge entries marked “Suggested question”.</p>
+      </div>
+    </mat-tab>
+
+    <mat-tab>
+      <ng-template mat-tab-label><mat-icon>science</mat-icon>Test console</ng-template>
+      <div class="pad">
+        <div class="admin-card">
+          <form class="ask" (ngSubmit)="ask()">
+            <mat-form-field class="grow" subscriptSizing="dynamic"><mat-label>Ask a test question</mat-label><input matInput name="q" [(ngModel)]="question" maxlength="500" /></mat-form-field>
+            <button mat-flat-button type="submit" [disabled]="testing()"><mat-icon>send</mat-icon>Ask</button>
+          </form>
+          @for (t of test(); track $index) {
+            <div class="t">
+              <p class="q"><mat-icon>person</mat-icon>{{ t.q }}</p>
+              <p class="a" [class.miss]="!t.r.answered">{{ t.r.reply }}</p>
+              <small class="muted">intent: <b>{{ t.r.intent || '—' }}</b> · confidence: <b>{{ (t.r.confidence * 100).toFixed(0) }}%</b> · {{ t.r.answered ? 'answered' : 'fallback' }}
+                @if (t.r.related_questions.length) { · related: {{ t.r.related_questions.join(' | ') }} }</small>
+            </div>
+          }
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

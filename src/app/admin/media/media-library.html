@@ -1,0 +1,74 @@
+<div class="admin-page">
+  <div class="admin-page-head">
+    <div><h1>Media library</h1><p>JPG, PNG or WEBP up to 5 MB. Images are optimized and get a thumbnail automatically.</p></div>
+  </div>
+
+  <div class="drop admin-card" [class.over]="dragging()" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+    <mat-icon>cloud_upload</mat-icon>
+    <div><strong>Drag & drop images here</strong><span>or</span></div>
+    <mat-form-field subscriptSizing="dynamic" class="cat"><mat-label>Upload to category</mat-label>
+      <mat-select [value]="uploadCategory()" (selectionChange)="uploadCategory.set($event.value)">
+        @for (c of categories(); track c) { <mat-option [value]="c">{{ c }}</mat-option> }
+      </mat-select></mat-form-field>
+    <button mat-flat-button (click)="file.click()"><mat-icon>add_photo_alternate</mat-icon>Choose files</button>
+    <input #file type="file" hidden multiple accept="image/jpeg,image/png,image/webp" (change)="upload(file.files); file.value = ''" />
+  </div>
+
+  <div class="layout">
+    <div class="admin-card">
+      <div class="admin-toolbar">
+        <mat-form-field><mat-icon matPrefix>search</mat-icon><mat-label>Search</mat-label>
+          <input matInput (keyup.enter)="search.set($any($event.target).value); load(1)" (blur)="search.set($any($event.target).value); load(1)" /></mat-form-field>
+        <mat-form-field><mat-label>Category</mat-label>
+          <mat-select [value]="category()" (selectionChange)="category.set($event.value); load(1)">
+            <mat-option value="">All categories</mat-option>
+            @for (c of categories(); track c) { <mat-option [value]="c">{{ c }}</mat-option> }
+          </mat-select></mat-form-field>
+        <span class="spacer"></span>
+        <span class="muted">{{ meta()?.total ?? 0 }} files</span>
+      </div>
+      @if (busy()) { <mat-progress-bar mode="indeterminate" /> }
+      <div class="grid">
+        @for (m of items(); track m.id) {
+          <button type="button" class="tile" [class.sel]="selected()?.id === m.id" (click)="select(m)">
+            <img [src]="m.thumbnail_url" [alt]="m.alt_text || m.original_name" loading="lazy" />
+            <span class="cap"><span>{{ m.original_name }}</span><small>{{ m.category }}</small></span>
+          </button>
+        } @empty {
+          @if (!busy()) { <div class="empty-state"><mat-icon>photo_library</mat-icon><p>No images in this view.</p></div> }
+        }
+      </div>
+      @if (meta() && meta()!.last_page > 1) {
+        <mat-paginator [length]="meta()!.total" [pageSize]="meta()!.per_page" [pageIndex]="meta()!.current_page - 1" (page)="onPage($event)" hidePageSize />
+      }
+    </div>
+
+    <aside class="admin-card details">
+      @if (selected(); as m) {
+        <img [src]="m.url" [alt]="m.alt_text || m.original_name" class="big" />
+        <h3>{{ m.original_name }}</h3>
+        <dl>
+          <dt>Dimensions</dt><dd>{{ m.width }} × {{ m.height }}</dd>
+          <dt>Size</dt><dd>{{ size(m.size) }}</dd>
+          <dt>Type</dt><dd>{{ m.mime_type }}</dd>
+          <dt>Uploaded</dt><dd>{{ m.created_at | date: 'medium' }}</dd>
+        </dl>
+        <div class="url">
+          <input readonly [value]="m.url" aria-label="Image URL" />
+          <button mat-icon-button (click)="copy(m.url)" matTooltip="Copy URL"><mat-icon>content_copy</mat-icon></button>
+        </div>
+        <mat-form-field class="w-100"><mat-label>Alt text (accessibility)</mat-label><input matInput [(ngModel)]="alt" maxlength="255" /></mat-form-field>
+        <mat-form-field class="w-100"><mat-label>Category</mat-label>
+          <mat-select [(ngModel)]="cat">@for (c of categories(); track c) { <mat-option [value]="c">{{ c }}</mat-option> }</mat-select></mat-form-field>
+        <div class="btns">
+          <button mat-flat-button (click)="saveMeta()"><mat-icon>save</mat-icon>Save</button>
+          <button mat-stroked-button (click)="rep.click()"><mat-icon>swap_horiz</mat-icon>Replace</button>
+          <input #rep type="file" hidden accept="image/jpeg,image/png,image/webp" (change)="replace(rep.files); rep.value = ''" />
+          <button mat-button class="danger" (click)="remove()"><mat-icon>delete</mat-icon>Delete</button>
+        </div>
+      } @else {
+        <div class="empty-state"><mat-icon>touch_app</mat-icon><p>Select an image to see details, replace or delete it.</p></div>
+      }
+    </aside>
+  </div>
+</div>

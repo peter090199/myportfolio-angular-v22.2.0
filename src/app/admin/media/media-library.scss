@@ -1,0 +1,17 @@
+.drop { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border: 2px dashed var(--mat-sys-outline-variant); margin-bottom: 16px; transition: all .2s;
+  > .mat-icon { font-size: 36px; width: 36px; height: 36px; color: var(--mat-sys-primary); }
+  div { display: flex; flex-direction: column; span { color: var(--mat-sys-on-surface-variant); font-size: 13px; } }
+  .cat { width: 200px; }
+  &.over { border-color: var(--mat-sys-primary); background: var(--mat-sys-primary-container); } }
+.layout { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: start; @media (max-width: 1000px) { grid-template-columns: 1fr; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tile { padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--mat-sys-surface-container); text-align: left;
+  img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .cap { display: flex; flex-direction: column; padding: 6px 8px; font-size: 12px; span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } small { color: var(--mat-sys-on-surface-variant); } }
+  &.sel { border-color: var(--mat-sys-primary); } &:hover { border-color: var(--mat-sys-outline); } }
+.details { position: sticky; top: 80px;
+  .big { width: 100%; max-height: 240px; object-fit: contain; background: repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 16px 16px; border-radius: 10px; }
+  h3 { margin: 12px 0 8px; font: 600 15px Inter, sans-serif; word-break: break-all; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; margin: 0 0 12px; dt { color: var(--mat-sys-on-surface-variant); } dd { margin: 0; } }
+  .url { display: flex; gap: 4px; align-items: center; margin-bottom: 14px; input { flex: 1; min-width: 0; padding: 8px; border-radius: 8px; border: 1px solid var(--mat-sys-outline-variant); font: 12px 'JetBrains Mono', monospace; background: var(--mat-sys-surface-container-low); color: inherit; } }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; } .danger { color: #dc2626; } }

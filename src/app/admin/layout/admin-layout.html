@@ -1,0 +1,38 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav class="side" [mode]="isMobile() ? 'over' : 'side'" [opened]="isMobile() ? mobileOpen() : opened()" (closedStart)="mobileOpen.set(false)">
+    <a class="brand" routerLink="/admin">
+      <span class="mark">&lt;/&gt;</span>
+      <span><strong>Pedsfolio</strong><small>Admin CMS</small></span>
+    </a>
+    <nav>
+      @for (g of groups; track g.title) {
+        <div class="group-title">{{ g.title }}</div>
+        @for (i of g.items; track i.path) {
+          <a class="nav-item" [routerLink]="i.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!i.exact }">
+            <mat-icon>{{ i.icon }}</mat-icon><span>{{ i.label }}</span>
+          </a>
+        }
+      }
+    </nav>
+    <a class="view-site" href="/" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon>View website</a>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <mat-toolbar class="topbar">
+      <button mat-icon-button (click)="toggle()" aria-label="Toggle navigation"><mat-icon>menu</mat-icon></button>
+      <span class="spacer"></span>
+      <a mat-button href="/" target="_blank" rel="noopener" class="hide-sm"><mat-icon>public</mat-icon>Live site</a>
+      <button mat-button [matMenuTriggerFor]="userMenu" class="user">
+        <span class="avatar">{{ (auth.user()?.name || 'A').charAt(0).toUpperCase() }}</span>
+        <span class="hide-sm">{{ auth.user()?.name }}</span>
+        <mat-icon>expand_more</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu" xPosition="before">
+        <div class="menu-head"><strong>{{ auth.user()?.name }}</strong><small>{{ auth.user()?.email }}</small></div>
+        <button mat-menu-item (click)="changePassword()"><mat-icon>key</mat-icon>Change password</button>
+        <button mat-menu-item (click)="auth.logout()"><mat-icon>logout</mat-icon>Sign out</button>
+      </mat-menu>
+    </mat-toolbar>
+    <main><router-outlet /></main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
